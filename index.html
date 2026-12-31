@@ -253,7 +253,7 @@
     const NO_HUB_ALIASES = ["no-hub", "nohub", "hub", "cast", "ci"];
     const NO_HUB_FITTINGS = [
       { key: "pipe", name: "Pipe", aliases: ["pipe"] },
-      { key: "band", name: "Band", aliases: ["band"] },
+      { key: "band", name: "Coupling", aliases: ["band", "coupling"] },
       { key: "elbow", name: "Elbow", aliases: ["elbow", "ell"] },
       { key: "45", name: "45", aliases: ["45"] },
       { key: "bend", name: "1/16 Bend", aliases: ["1/16", "16", "bend"] },
@@ -263,7 +263,7 @@
       { key: "p-trap", name: "P-Trap", aliases: ["trap", "p-trap", "ptrap"] }
     ];
     const NO_HUB_REDUCER_KINDS = [
-      { key: "reducing-band", section: "Reducer Couplings", name: "Reducing No-Hub Band", aliases: ["reducer", "reducing", "band", "coupling"] },
+      { key: "reducing-band", section: "Reducer Couplings", name: "Reducing No-Hub Coupling", aliases: ["reducer", "reducing", "band", "coupling"] },
       { key: "reducing-t", section: "Reducing Ts", name: "Reducing T", aliases: ["reducer", "reducing", "t", "tee"] },
       { key: "reducing-y", section: "Reducing Ys", name: "Reducing Y", aliases: ["reducer", "reducing", "y", "wye"] }
     ];
@@ -390,7 +390,7 @@
               items: NO_HUB_REDUCER_SIZES.map(function (combo) {
                 const parts = combo.split(" x ");
                 const label = kind.key === "reducing-band"
-                  ? combo + " Reducing No-Hub Band"
+                  ? combo + " Reducing No-Hub Coupling"
                   : combo + " No-Hub " + kind.name;
                 return {
                   id: "no-hub-" + kind.key + "-" + sizeId(parts[0]) + "-x-" + sizeId(parts[1]),
