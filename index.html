@@ -272,7 +272,7 @@
       {
         id: "pvc",
         title: "PVC",
-        open: true,
+        open: false,
         sections: PVC_SIZES.map(function (size) {
           return {
             id: "pvc-" + sizeId(size),
@@ -639,7 +639,7 @@
 
       function restoreDefaults() {
         CATALOG.forEach(function (branch) {
-          branch.open = branch.id === "pvc";
+          branch.open = false;
           (branch.sections || []).forEach(function (section) {
             section.open = false;
             (section.sections || []).forEach(function (child) {
