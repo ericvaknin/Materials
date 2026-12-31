@@ -288,6 +288,7 @@
     const PVC_SIZES = ['1-1/2"', '2"', '3"', '4"'];
     const STRAP_SIZES_SMALL = ['1/2"', '3/4"', '1"', '1-1/4"'];
     const STRAP_SIZES_FULL = ['1/2"', '3/4"', '1"', '1-1/4"', '1-1/2"', '2"', '3"', '4"'];
+    const RISER_SIZES = ['3/4"', '1"', '1-1/4"', '1-1/2"', '2"', '3"', '4"'];
     const COPPER_SPLIT_SIZES = ['1/2"', '3/4"', '1"', '1-1/4"', '1-1/2"', '2"'];
 
     const REDUCER_SIZES = ['2" x 1-1/2"', '3" x 2"', '4" x 2"', '4" x 3"'];
@@ -564,6 +565,14 @@
             items: makeItems("clevis", STRAP_SIZES_FULL, function (size) {
               return size + " Clevis Hanger";
             }, ["clevis", "hanger"])
+          },
+          {
+            id: "riser-clamps",
+            title: "Riser Clamps",
+            open: false,
+            items: makeItems("riser-clamp", RISER_SIZES, function (size) {
+              return size + " Riser Clamp";
+            }, ["riser", "clamp"])
           }
         ]
       }
