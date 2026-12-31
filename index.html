@@ -78,6 +78,27 @@
       height: 34px;
       padding: 0;
     }
+    .locate {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      background: transparent;
+      color: var(--fg);
+    }
+    .locate:disabled { opacity: 0.55; }
+    .locate svg { width: 18px; height: 18px; display: block; }
+    .locate-note {
+      margin: -2px 4px 4px;
+      min-height: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .locate-note:empty { display: none; }
     .toolbar {
       display: flex;
       justify-content: flex-end;
@@ -216,7 +237,13 @@
     <label class="field">
       <span>Job Address</span>
       <input id="address" type="text" autocomplete="street-address" enterkeyhint="done">
+      <button class="locate" id="locate" type="button" aria-label="Use My Location" title="Use My Location">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/>
+        </svg>
+      </button>
     </label>
+    <div class="locate-note" id="locate-note" role="status"></div>
     <label class="field">
       <span>Search</span>
       <input id="search" type="search" autocomplete="off" enterkeyhint="search">
@@ -563,6 +590,14 @@
       });
     }
 
+    function formatLocatedAddress(payload) {
+      const address = payload && payload.address ? payload.address : {};
+      const street = [address.house_number, address.road].filter(Boolean).join(" ").trim();
+      const city = address.city || address.town || address.village || address.hamlet || address.municipality || "";
+      if (street && city) return street + ", " + city;
+      return street || city || "";
+    }
+
     function buildMessage(address, counts) {
       const lines = [String(address || "")];
       allItems().forEach(function (item) {
@@ -594,6 +629,7 @@
       tokenizeQuery: tokenizeQuery,
       itemMatches: itemMatches,
       matchingLabels: matchingLabels,
+      formatLocatedAddress: formatLocatedAddress,
       buildMessage: buildMessage,
       isIOS: isIOS,
       smsUrl: smsUrl,
@@ -613,6 +649,8 @@
       const searchEl = document.getElementById("search");
       const catalogEl = document.getElementById("catalog");
       const noteEl = document.getElementById("note");
+      const locateEl = document.getElementById("locate");
+      const locateNoteEl = document.getElementById("locate-note");
       const fallbackEl = document.getElementById("fallback");
       let counts = {};
       let searchActive = false;
@@ -774,7 +812,51 @@
         });
       }
 
-      addressEl.addEventListener("input", saveState);
+      addressEl.addEventListener("input", function () {
+        locateNoteEl.textContent = "";
+        saveState();
+      });
+
+      locateEl.addEventListener("click", function () {
+        if (!navigator.geolocation) {
+          locateNoteEl.textContent = "Location Is Not Available.";
+          return;
+        }
+        locateNoteEl.textContent = "Locating…";
+        locateEl.disabled = true;
+        navigator.geolocation.getCurrentPosition(function (position) {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+          const url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" +
+            encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon) + "&addressdetails=1";
+          fetch(url, { headers: { Accept: "application/json" } })
+            .then(function (response) {
+              if (!response.ok) throw new Error("lookup failed");
+              return response.json();
+            })
+            .then(function (payload) {
+              const formatted = formatLocatedAddress(payload);
+              if (!formatted) throw new Error("empty address");
+              addressEl.value = formatted;
+              saveState();
+              locateNoteEl.textContent = "";
+            })
+            .catch(function () {
+              locateNoteEl.textContent = "Could Not Look Up Address.";
+            })
+            .then(function () {
+              locateEl.disabled = false;
+            });
+        }, function (error) {
+          locateEl.disabled = false;
+          if (error && error.code === 1) locateNoteEl.textContent = "Location Permission Denied.";
+          else locateNoteEl.textContent = "Could Not Get Location.";
+        }, {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        });
+      });
       searchEl.addEventListener("input", function () {
         if (!searchEl.value.trim() && searchActive) restoreDefaults();
         renderCatalog();
@@ -786,6 +868,7 @@
         addressEl.value = "";
         searchEl.value = "";
         noteEl.textContent = "";
+        locateNoteEl.textContent = "";
         fallbackEl.value = "";
         fallbackEl.classList.remove("show");
         restoreDefaults();
