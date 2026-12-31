@@ -50,7 +50,8 @@
       margin: 2px 4px 8px;
       letter-spacing: -0.02em;
     }
-    .fields { display: grid; gap: 4px; margin-bottom: 6px; }
+    .fields { display: grid; gap: 4px; margin-bottom: 6px; min-width: 0; }
+    .fields > * { min-width: 0; }
     .field {
       display: flex;
       align-items: center;
@@ -60,8 +61,11 @@
       border-radius: 8px;
       padding: 0 8px;
       min-height: 36px;
+      min-width: 0;
+      max-width: 100%;
     }
-    .field span {
+    .field > span,
+    .field > label {
       flex: 0 0 auto;
       font-size: 13px;
       color: var(--muted);
@@ -80,18 +84,20 @@
     }
     .locate {
       flex: 0 0 auto;
-      width: 34px;
       height: 34px;
-      padding: 0;
+      padding: 0 2px 0 4px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 4px;
       border: 0;
       background: transparent;
       color: var(--fg);
+      white-space: nowrap;
     }
     .locate:disabled { opacity: 0.55; }
-    .locate svg { width: 18px; height: 18px; display: block; }
+    .locate svg { width: 18px; height: 18px; display: block; flex: 0 0 auto; }
+    .locate-text { font-size: 12px; line-height: 1; }
     .locate-note {
       margin: -2px 4px 4px;
       min-height: 0;
@@ -250,15 +256,16 @@
 <body>
   <h1>Material List</h1>
   <div class="fields">
-    <label class="field">
-      <span>Job Address</span>
+    <div class="field">
+      <label for="address">Job Address</label>
       <input id="address" type="text" autocomplete="street-address" enterkeyhint="done">
-      <button class="locate" id="locate" type="button" aria-label="Use My Location" title="Use My Location">
+      <button class="locate" id="locate" type="button" aria-label="Use Current Location" title="Use Current Location">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/>
         </svg>
+        <span class="locate-text">Use Current Location</span>
       </button>
-    </label>
+    </div>
     <div class="locate-note" id="locate-note" role="status"></div>
     <label class="field">
       <span>Search</span>
