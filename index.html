@@ -299,6 +299,18 @@
       return NO_HUB_ALIASES.concat(aliases || []);
     }
 
+    const COPPER_SIZES = ['1/2"', '3/4"', '1"', '1-1/4"', '1-1/2"', '2"'];
+    const COPPER_ALIASES = ["copper", "cu", "sweat"];
+    const COPPER_FITTINGS = [
+      { key: "pipe", name: "Pipe", aliases: ["pipe"] },
+      { key: "coupling", name: "Coupling", aliases: ["coupling"] },
+      { key: "elbow", name: "Elbow", aliases: ["elbow", "ell"] },
+      { key: "street-elbow", name: "Street Elbow", aliases: ["street", "elbow", "ell"] },
+      { key: "45", name: "45", aliases: ["45"] },
+      { key: "street-45", name: "Street 45", aliases: ["street", "45"] },
+      { key: "t", name: "T", aliases: ["t", "tee"] }
+    ];
+
     const PVC_FITTINGS = [
       { key: "pipe", name: "Pipe", aliases: ["pipe"] },
       { key: "coupling", name: "Coupling", aliases: ["coupling"] },
@@ -431,6 +443,26 @@
             };
           })
         }])
+      },
+      {
+        id: "copper",
+        title: "Copper",
+        open: false,
+        sections: COPPER_SIZES.map(function (size) {
+          return {
+            id: "copper-" + sizeId(size),
+            title: size,
+            open: false,
+            items: COPPER_FITTINGS.map(function (fitting) {
+              return {
+                id: "copper-" + sizeId(size) + "-" + fitting.key,
+                size: size,
+                label: size + " Copper " + fitting.name,
+                aliases: COPPER_ALIASES.concat(fitting.aliases)
+              };
+            })
+          };
+        })
       },
       {
         id: "hangers",
