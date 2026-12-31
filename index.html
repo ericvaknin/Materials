@@ -248,6 +248,30 @@
       { key: "reducing-y", section: "Reducing Ys", name: "Reducing Y", aliases: ["reducer", "reducing", "y", "wye"] }
     ];
 
+    const NO_HUB_SIZES = ['2"', '3"', '4"'];
+    const NO_HUB_REDUCER_SIZES = ['3" x 2"', '4" x 2"', '4" x 3"'];
+    const NO_HUB_ALIASES = ["no-hub", "nohub", "hub", "cast", "ci"];
+    const NO_HUB_FITTINGS = [
+      { key: "pipe", name: "Pipe", aliases: ["pipe"] },
+      { key: "band", name: "Band", aliases: ["band"] },
+      { key: "elbow", name: "Elbow", aliases: ["elbow", "ell"] },
+      { key: "45", name: "45", aliases: ["45"] },
+      { key: "bend", name: "1/16 Bend", aliases: ["1/16", "16", "bend"] },
+      { key: "t", name: "T", aliases: ["t", "tee"] },
+      { key: "cleanout-t", name: "Cleanout T", aliases: ["cleanout", "clean", "out", "co", "t", "tee"] },
+      { key: "y", name: "Y", aliases: ["y", "wye"] },
+      { key: "p-trap", name: "P-Trap", aliases: ["trap", "p-trap", "ptrap"] }
+    ];
+    const NO_HUB_REDUCER_KINDS = [
+      { key: "reducing-band", section: "Reducer Couplings", name: "Reducing No-Hub Band", aliases: ["reducer", "reducing", "band", "coupling"] },
+      { key: "reducing-t", section: "Reducing Ts", name: "Reducing T", aliases: ["reducer", "reducing", "t", "tee"] },
+      { key: "reducing-y", section: "Reducing Ys", name: "Reducing Y", aliases: ["reducer", "reducing", "y", "wye"] }
+    ];
+
+    function withNoHubAliases(aliases) {
+      return NO_HUB_ALIASES.concat(aliases || []);
+    }
+
     const PVC_FITTINGS = [
       { key: "pipe", name: "Pipe", aliases: ["pipe"] },
       { key: "coupling", name: "Coupling", aliases: ["coupling"] },
@@ -319,6 +343,61 @@
                   sizes: parts,
                   label: combo + " PVC " + kind.name,
                   aliases: kind.aliases.slice()
+                };
+              })
+            };
+          })
+        }])
+      },
+      {
+        id: "no-hub",
+        title: "No-Hub",
+        open: false,
+        sections: NO_HUB_SIZES.map(function (size) {
+          const fittings = NO_HUB_FITTINGS.slice();
+          if (size === '2"') {
+            const cleanoutIndex = fittings.findIndex(function (fitting) {
+              return fitting.key === "cleanout-t";
+            });
+            fittings.splice(cleanoutIndex + 1, 0, {
+              key: "tap-t",
+              name: "Tap T",
+              aliases: ["tap", "tapped", "t", "tee"]
+            });
+          }
+          return {
+            id: "no-hub-" + sizeId(size),
+            title: size,
+            open: false,
+            items: fittings.map(function (fitting) {
+              return {
+                id: "no-hub-" + sizeId(size) + "-" + fitting.key,
+                size: size,
+                label: size + " No-Hub " + fitting.name,
+                aliases: withNoHubAliases(fitting.aliases)
+              };
+            })
+          };
+        }).concat([{
+          id: "no-hub-reducers",
+          title: "Reducers",
+          open: false,
+          sections: NO_HUB_REDUCER_KINDS.map(function (kind) {
+            return {
+              id: "no-hub-" + kind.key,
+              title: kind.section,
+              open: false,
+              items: NO_HUB_REDUCER_SIZES.map(function (combo) {
+                const parts = combo.split(" x ");
+                const label = kind.key === "reducing-band"
+                  ? combo + " Reducing No-Hub Band"
+                  : combo + " No-Hub " + kind.name;
+                return {
+                  id: "no-hub-" + kind.key + "-" + sizeId(parts[0]) + "-x-" + sizeId(parts[1]),
+                  size: combo,
+                  sizes: parts,
+                  label: label,
+                  aliases: withNoHubAliases(kind.aliases)
                 };
               })
             };
