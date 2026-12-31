@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Material List</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f4f5;
+      --fg: #18181b;
+      --muted: #52525b;
+      --card: #ffffff;
+      --line: #d4d4d8;
+      --input: #ffffff;
+      --btn: #e4e4e7;
+      --btn-fg: #18181b;
+      --accent: #27272a;
+      --accent-fg: #fafafa;
+      --sticky: #f4f4f5;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #09090b;
+        --fg: #f4f4f5;
+        --muted: #a1a1aa;
+        --card: #18181b;
+        --line: #3f3f46;
+        --input: #18181b;
+        --btn: #27272a;
+        --btn-fg: #f4f4f5;
+        --accent: #e4e4e7;
+        --accent-fg: #18181b;
+        --sticky: #09090b;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font: 15px/1.25 system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      padding: 8px 8px calc(118px + env(safe-area-inset-bottom));
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 650;
+      margin: 2px 4px 8px;
+      letter-spacing: -0.02em;
+    }
+    .fields { display: grid; gap: 4px; margin-bottom: 6px; }
+    .field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 8px;
+      min-height: 36px;
+    }
+    .field span {
+      flex: 0 0 auto;
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .field input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--fg);
+      font: inherit;
+      height: 34px;
+      padding: 0;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: 0 0 6px;
+    }
+    button {
+      font: inherit;
+      border: 1px solid var(--line);
+      background: var(--btn);
+      color: var(--btn-fg);
+      border-radius: 8px;
+    }
+    .clear {
+      height: 32px;
+      padding: 0 10px;
+      font-size: 13px;
+    }
+    details {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin: 0 0 4px;
+    }
+    details details {
+      margin: 0 4px 4px;
+      background: var(--bg);
+    }
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 36px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before {
+      content: "";
+      width: 0;
+      height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 6px solid var(--muted);
+      margin-right: 2px;
+      flex: 0 0 auto;
+    }
+    details[open] > summary::before {
+      transform: rotate(90deg);
+    }
+    .sum-title { flex: 1 1 auto; }
+    .sum-total {
+      flex: 0 0 auto;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 13px;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 1px 6px 1px 10px;
+      border-top: 1px solid var(--line);
+    }
+    .item-label {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 14px;
+    }
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+    .stepper button {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      font-size: 22px;
+      line-height: 1;
+    }
+    .count {
+      min-width: 28px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+    }
+    .hidden { display: none !important; }
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--sticky);
+      border-top: 1px solid var(--line);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    }
+    .send {
+      width: 100%;
+      height: 42px;
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+      font-weight: 650;
+    }
+    .note {
+      margin: 4px 2px 0;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 16px;
+    }
+    #fallback {
+      display: none;
+      width: 100%;
+      margin-top: 4px;
+      min-height: 54px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--input);
+      color: var(--fg);
+      font: 13px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 6px;
+    }
+    #fallback.show { display: block; }
+  </style>
+</head>
+<body>
+  <h1>Material List</h1>
+  <div class="fields">
+    <label class="field">
+      <span>Job Address</span>
+      <input id="address" type="text" autocomplete="street-address" enterkeyhint="done">
+    </label>
+    <label class="field">
+      <span>Search</span>
+      <input id="search" type="search" autocomplete="off" enterkeyhint="search">
+    </label>
+  </div>
+  <div class="toolbar">
+    <button class="clear" id="clear" type="button">Clear All</button>
+  </div>
+  <div id="catalog"></div>
+  <div class="dock">
+    <button class="send" id="send" type="button">Text To Eric</button>
+    <div class="note" id="note"></div>
+    <textarea id="fallback" readonly aria-label="Message"></textarea>
+  </div>
+  <script>
+    const STORAGE_KEY = "materials-list-v1";
+    const ERIC_PHONE = "+17327109300";
+
+    const PVC_SIZES = ['1-1/2"', '2"', '3"', '4"'];
+    const STRAP_SIZES_SMALL = ['1/2"', '3/4"', '1"', '1-1/4"'];
+    const STRAP_SIZES_FULL = ['1/2"', '3/4"', '1"', '1-1/4"', '1-1/2"', '2"', '3"', '4"'];
+    const COPPER_SPLIT_SIZES = ['1/2"', '3/4"', '1"', '1-1/4"', '1-1/2"', '2"'];
+
+    const PVC_FITTINGS = [
+      { key: "pipe", name: "Pipe", aliases: ["pipe"] },
+      { key: "coupling", name: "Coupling", aliases: ["coupling"] },
+      { key: "elbow", name: "Elbow", aliases: ["elbow", "ell"] },
+      { key: "street-elbow", name: "Street Elbow", aliases: ["street", "elbow", "ell"] },
+      { key: "45", name: "45", aliases: ["45"] },
+      { key: "street-45", name: "Street 45", aliases: ["street", "45"] },
+      { key: "bend", name: "1/16 Bend", aliases: ["1/16", "16", "bend"] },
+      { key: "street-bend", name: "Street 1/16 Bend", aliases: ["street", "1/16", "16", "bend"] },
+      { key: "t", name: "T", aliases: ["t", "tee"] },
+      { key: "y", name: "Y", aliases: ["y", "wye"] }
+    ];
+
+    function sizeId(size) {
+      return size.replace(/["']/g, "").replace(/\//g, "-").replace(/\s+/g, "");
+    }
+
+    function makeItems(prefix, sizes, labelFor, aliases) {
+      return sizes.map(function (size) {
+        return {
+          id: prefix + "-" + sizeId(size),
+          size: size,
+          label: labelFor(size),
+          aliases: aliases.slice()
+        };
+      });
+    }
+
+    const CATALOG = [
+      {
+        id: "pvc",
+        title: "PVC",
+        open: true,
+        sections: PVC_SIZES.map(function (size) {
+          return {
+            id: "pvc-" + sizeId(size),
+            title: size,
+            open: false,
+            items: PVC_FITTINGS.map(function (fitting) {
+              return {
+                id: "pvc-" + sizeId(size) + "-" + fitting.key,
+                size: size,
+                label: size + " PVC " + fitting.name,
+                aliases: fitting.aliases.slice()
+              };
+            })
+          };
+        })
+      },
+      {
+        id: "hangers",
+        title: "Hangers And Straps",
+        open: false,
+        sections: [
+          {
+            id: "plastic-straps",
+            title: "Plastic Straps",
+            open: false,
+            items: makeItems("plastic-strap", STRAP_SIZES_SMALL, function (size) {
+              return size + " Plastic Strap";
+            }, ["plastic", "strap", "pex", "copper"])
+          },
+          {
+            id: "galv-straps",
+            title: "Galvanized Straps",
+            open: false,
+            items: makeItems("galv-strap", STRAP_SIZES_FULL, function (size) {
+              return size + " Galvanized Strap";
+            }, ["galvanized", "galv", "strap"])
+          },
+          {
+            id: "split-rings",
+            title: "Split Rings",
+            open: false,
+            sections: [
+              {
+                id: "copper-split",
+                title: "Copper Split Rings",
+                open: false,
+                items: makeItems("copper-split", COPPER_SPLIT_SIZES, function (size) {
+                  return size + " Copper Split Ring";
+                }, ["copper", "split", "ring"])
+              },
+              {
+                id: "galv-split",
+                title: "Galvanized Split Rings",
+                open: false,
+                items: makeItems("galv-split", STRAP_SIZES_FULL, function (size) {
+                  return size + " Galvanized Split Ring";
+                }, ["galvanized", "galv", "split", "ring"])
+              }
+            ]
+          },
+          {
+            id: "clevis",
+            title: "Clevis Hangers",
+            open: false,
+            items: makeItems("clevis", STRAP_SIZES_FULL, function (size) {
+              return size + " Clevis Hanger";
+            }, ["clevis", "hanger"])
+          }
+        ]
+      }
+    ];
+
+    function walkItems(nodes, visit) {
+      (nodes || []).forEach(function (node) {
+        if (node.items) node.items.forEach(visit);
+        if (node.sections) walkItems(node.sections, visit);
+      });
+    }
+
+    function allItems() {
+      const items = [];
+      walkItems(CATALOG, function (item) { items.push(item); });
+      return items;
+    }
+
+    function normalizeSizeValue(raw) {
+      if (raw == null) return null;
+      let s = String(raw).toLowerCase().trim();
+      s = s.replace(/["″”]/g, "");
+      s = s.replace(/\s+/g, " ").trim();
+      if (!s) return null;
+      let m = s.match(/^(\d+)\s*[-\s]\s*(\d+)\s*\/\s*(\d+)$/);
+      if (m) return String(Number(m[1]) + Number(m[2]) / Number(m[3]));
+      m = s.match(/^(\d+)\s*\/\s*(\d+)$/);
+      if (m) return String(Number(m[1]) / Number(m[2]));
+      m = s.match(/^(\d+(?:\.\d+)?)$/);
+      if (m) return String(Number(m[1]));
+      return null;
+    }
+
+    const KNOWN_SIZES = (function () {
+      const set = {};
+      allItems().forEach(function (item) {
+        const n = normalizeSizeValue(item.size);
+        if (n != null) set[n] = true;
+      });
+      return set;
+    })();
+
+    function tokenizeQuery(query) {
+      const cleaned = String(query || "")
+        .toLowerCase()
+        .replace(/["″”]/g, " ")
+        .replace(/,/g, " ")
+        .trim();
+      if (!cleaned) return [];
+      const parts = cleaned.split(/\s+/).filter(Boolean);
+      const tokens = [];
+      for (let i = 0; i < parts.length; i++) {
+        if (/^\d+$/.test(parts[i]) && i + 1 < parts.length && /^\d+\/\d+$/.test(parts[i + 1])) {
+          tokens.push(parts[i] + " " + parts[i + 1]);
+          i += 1;
+        } else {
+          tokens.push(parts[i]);
+        }
+      }
+      return tokens;
+    }
+
+    function itemWords(item) {
+      const text = [item.label].concat(item.aliases || []).join(" ").toLowerCase();
+      return text
+        .replace(/["″”]/g, " ")
+        .split(/[^a-z0-9/.\-]+/)
+        .filter(Boolean);
+    }
+
+    function tokenMatchesItem(token, item) {
+      const sizeValue = normalizeSizeValue(token);
+      if (sizeValue != null && KNOWN_SIZES[sizeValue]) {
+        return normalizeSizeValue(item.size) === sizeValue;
+      }
+      const words = itemWords(item);
+      const needle = String(token).toLowerCase();
+      return words.some(function (word) {
+        return word === needle || word.indexOf(needle) === 0;
+      });
+    }
+
+    function itemMatches(item, query) {
+      const tokens = tokenizeQuery(query);
+      if (!tokens.length) return true;
+      return tokens.every(function (token) {
+        return tokenMatchesItem(token, item);
+      });
+    }
+
+    function matchingLabels(query) {
+      return allItems().filter(function (item) {
+        return itemMatches(item, query);
+      }).map(function (item) {
+        return item.label;
+      });
+    }
+
+    function buildMessage(address, counts) {
+      const lines = [String(address || "")];
+      allItems().forEach(function (item) {
+        const n = Number(counts[item.id] || 0);
+        if (n > 0) lines.push(n + " pcs " + item.label);
+      });
+      return lines.join("\n");
+    }
+
+    function isIOS(ua) {
+      return /iPhone|iPad|iPod/i.test(String(ua || ""));
+    }
+
+    function smsUrl(message, ua) {
+      const body = encodeURIComponent(message);
+      if (isIOS(ua)) return "sms:" + ERIC_PHONE + "?&body=" + body;
+      return "sms:" + ERIC_PHONE + "?body=" + body;
+    }
+
+    function countedTotal(counts) {
+      return allItems().reduce(function (sum, item) {
+        return sum + Number(counts[item.id] || 0);
+      }, 0);
+    }
+
+    const api = {
+      CATALOG: CATALOG,
+      allItems: allItems,
+      tokenizeQuery: tokenizeQuery,
+      itemMatches: itemMatches,
+      matchingLabels: matchingLabels,
+      buildMessage: buildMessage,
+      isIOS: isIOS,
+      smsUrl: smsUrl,
+      countedTotal: countedTotal,
+      normalizeSizeValue: normalizeSizeValue
+    };
+
+    if (typeof window !== "undefined") window.MaterialList = api;
+    if (typeof module !== "undefined" && module.exports) module.exports = api;
+
+    function canUseDom() {
+      return typeof document !== "undefined" && document.getElementById;
+    }
+
+    if (canUseDom()) {
+      const addressEl = document.getElementById("address");
+      const searchEl = document.getElementById("search");
+      const catalogEl = document.getElementById("catalog");
+      const noteEl = document.getElementById("note");
+      const fallbackEl = document.getElementById("fallback");
+      let counts = {};
+      let searchActive = false;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (data && typeof data.address === "string") addressEl.value = data.address;
+          if (data && data.counts && typeof data.counts === "object") counts = data.counts;
+        } catch (err) {}
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          address: addressEl.value,
+          counts: counts
+        }));
+      }
+
+      function sectionCount(node) {
+        let total = 0;
+        if (node.items) {
+          node.items.forEach(function (item) {
+            total += Number(counts[item.id] || 0);
+          });
+        }
+        if (node.sections) {
+          node.sections.forEach(function (child) {
+            total += sectionCount(child);
+          });
+        }
+        return total;
+      }
+
+      function nodeHasMatch(node, query) {
+        if (!query) return true;
+        if (node.items && node.items.some(function (item) { return itemMatches(item, query); })) return true;
+        if (node.sections && node.sections.some(function (child) { return nodeHasMatch(child, query); })) return true;
+        return false;
+      }
+
+      function renderNode(node, query) {
+        const details = document.createElement("details");
+        details.dataset.id = node.id;
+        const hasMatch = nodeHasMatch(node, query);
+        if (query) {
+          details.open = hasMatch;
+          if (!hasMatch) details.classList.add("hidden");
+        } else {
+          details.open = !!node.open;
+        }
+
+        const summary = document.createElement("summary");
+        const title = document.createElement("span");
+        title.className = "sum-title";
+        title.textContent = node.title;
+        const total = document.createElement("span");
+        total.className = "sum-total";
+        total.dataset.totalFor = node.id;
+        total.textContent = sectionCount(node) + " pcs";
+        summary.appendChild(title);
+        summary.appendChild(total);
+        details.appendChild(summary);
+
+        if (node.sections) {
+          node.sections.forEach(function (child) {
+            details.appendChild(renderNode(child, query));
+          });
+        }
+
+        if (node.items) {
+          node.items.forEach(function (item) {
+            const row = document.createElement("div");
+            row.className = "item";
+            row.dataset.itemId = item.id;
+            if (query && !itemMatches(item, query)) row.classList.add("hidden");
+
+            const label = document.createElement("div");
+            label.className = "item-label";
+            label.textContent = item.label;
+
+            const stepper = document.createElement("div");
+            stepper.className = "stepper";
+
+            const minus = document.createElement("button");
+            minus.type = "button";
+            minus.textContent = "−";
+            minus.setAttribute("aria-label", "Decrease " + item.label);
+
+            const count = document.createElement("div");
+            count.className = "count";
+            count.dataset.countFor = item.id;
+            count.textContent = String(Number(counts[item.id] || 0));
+
+            const plus = document.createElement("button");
+            plus.type = "button";
+            plus.textContent = "+";
+            plus.setAttribute("aria-label", "Increase " + item.label);
+
+            minus.addEventListener("click", function () { changeCount(item.id, -1); });
+            plus.addEventListener("click", function () { changeCount(item.id, 1); });
+
+            stepper.appendChild(minus);
+            stepper.appendChild(count);
+            stepper.appendChild(plus);
+            row.appendChild(label);
+            row.appendChild(stepper);
+            details.appendChild(row);
+          });
+        }
+
+        details.addEventListener("toggle", function () {
+          if (!searchEl.value.trim()) node.open = details.open;
+        });
+
+        return details;
+      }
+
+      function renderCatalog() {
+        const query = searchEl.value.trim();
+        searchActive = !!query;
+        catalogEl.innerHTML = "";
+        CATALOG.forEach(function (branch) {
+          catalogEl.appendChild(renderNode(branch, query));
+        });
+      }
+
+      function refreshTotals() {
+        allItems().forEach(function (item) {
+          const el = catalogEl.querySelector('[data-count-for="' + item.id + '"]');
+          if (el) el.textContent = String(Number(counts[item.id] || 0));
+        });
+        function refreshNode(node) {
+          const el = catalogEl.querySelector('[data-total-for="' + node.id + '"]');
+          if (el) el.textContent = sectionCount(node) + " pcs";
+          (node.sections || []).forEach(refreshNode);
+        }
+        CATALOG.forEach(refreshNode);
+      }
+
+      function changeCount(id, delta) {
+        const next = Math.max(0, Number(counts[id] || 0) + delta);
+        counts[id] = next;
+        saveState();
+        refreshTotals();
+      }
+
+      function restoreDefaults() {
+        CATALOG.forEach(function (branch) {
+          branch.open = branch.id === "pvc";
+          (branch.sections || []).forEach(function (section) {
+            section.open = false;
+            (section.sections || []).forEach(function (child) {
+              child.open = false;
+            });
+          });
+        });
+      }
+
+      addressEl.addEventListener("input", saveState);
+      searchEl.addEventListener("input", function () {
+        if (!searchEl.value.trim() && searchActive) restoreDefaults();
+        renderCatalog();
+      });
+
+      document.getElementById("clear").addEventListener("click", function () {
+        if (!confirm("Clear All Counts, The Job Address, And Search?")) return;
+        counts = {};
+        addressEl.value = "";
+        searchEl.value = "";
+        noteEl.textContent = "";
+        fallbackEl.value = "";
+        fallbackEl.classList.remove("show");
+        restoreDefaults();
+        saveState();
+        renderCatalog();
+      });
+
+      document.getElementById("send").addEventListener("click", function () {
+        if (countedTotal(counts) === 0) {
+          noteEl.textContent = "Nothing Counted Yet.";
+          fallbackEl.classList.remove("show");
+          fallbackEl.value = "";
+          return;
+        }
+        const message = buildMessage(addressEl.value, counts);
+        fallbackEl.value = message;
+        fallbackEl.classList.add("show");
+        noteEl.textContent = "";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(message).catch(function () {});
+        }
+        window.location.href = smsUrl(message, navigator.userAgent);
+      });
+
+      loadState();
+      renderCatalog();
+    }
+  </script>
+</body>
+</html>
