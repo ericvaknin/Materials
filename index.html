@@ -240,6 +240,14 @@
     const STRAP_SIZES_FULL = ['1/2"', '3/4"', '1"', '1-1/4"', '1-1/2"', '2"', '3"', '4"'];
     const COPPER_SPLIT_SIZES = ['1/2"', '3/4"', '1"', '1-1/4"', '1-1/2"', '2"'];
 
+    const REDUCER_SIZES = ['2" x 1-1/2"', '3" x 2"', '4" x 2"', '4" x 3"'];
+    const REDUCER_KINDS = [
+      { key: "reducer-coupling", section: "Reducer Couplings", name: "Reducer Coupling", aliases: ["reducer", "coupling"] },
+      { key: "bushing", section: "Bushings", name: "Bushing", aliases: ["reducer", "bushing"] },
+      { key: "reducing-t", section: "Reducing Ts", name: "Reducing T", aliases: ["reducer", "reducing", "t", "tee"] },
+      { key: "reducing-y", section: "Reducing Ys", name: "Reducing Y", aliases: ["reducer", "reducing", "y", "wye"] }
+    ];
+
     const PVC_FITTINGS = [
       { key: "pipe", name: "Pipe", aliases: ["pipe"] },
       { key: "coupling", name: "Coupling", aliases: ["coupling"] },
@@ -288,7 +296,28 @@
               };
             })
           };
-        })
+        }).concat([{
+          id: "pvc-reducers",
+          title: "Reducers",
+          open: false,
+          sections: REDUCER_KINDS.map(function (kind) {
+            return {
+              id: "pvc-" + kind.key,
+              title: kind.section,
+              open: false,
+              items: REDUCER_SIZES.map(function (combo) {
+                const parts = combo.split(" x ");
+                return {
+                  id: "pvc-" + kind.key + "-" + sizeId(parts[0]) + "-x-" + sizeId(parts[1]),
+                  size: combo,
+                  sizes: parts,
+                  label: combo + " PVC " + kind.name,
+                  aliases: kind.aliases.slice()
+                };
+              })
+            };
+          })
+        }])
       },
       {
         id: "hangers",
@@ -374,11 +403,19 @@
       return null;
     }
 
+    function itemSizeValues(item) {
+      const raw = item.sizes && item.sizes.length ? item.sizes : [item.size];
+      return raw.map(normalizeSizeValue).filter(function (value) {
+        return value != null;
+      });
+    }
+
     const KNOWN_SIZES = (function () {
       const set = {};
       allItems().forEach(function (item) {
-        const n = normalizeSizeValue(item.size);
-        if (n != null) set[n] = true;
+        itemSizeValues(item).forEach(function (n) {
+          set[n] = true;
+        });
       });
       return set;
     })();
@@ -388,6 +425,7 @@
         .toLowerCase()
         .replace(/["″”]/g, " ")
         .replace(/,/g, " ")
+        .replace(/(\d+(?:-1\/2|\/\d+)?)\s*x\s*(\d+(?:-1\/2|\/\d+)?)/g, "$1 x $2")
         .trim();
       if (!cleaned) return [];
       const parts = cleaned.split(/\s+/).filter(Boolean);
@@ -414,7 +452,7 @@
     function tokenMatchesItem(token, item) {
       const sizeValue = normalizeSizeValue(token);
       if (sizeValue != null && KNOWN_SIZES[sizeValue]) {
-        return normalizeSizeValue(item.size) === sizeValue;
+        return itemSizeValues(item).indexOf(sizeValue) !== -1;
       }
       const words = itemWords(item);
       const needle = String(token).toLowerCase();
