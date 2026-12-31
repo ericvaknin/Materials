@@ -301,6 +301,11 @@
 
     const COPPER_SIZES = ['1/2"', '3/4"', '1"', '1-1/4"', '1-1/2"', '2"'];
     const COPPER_ALIASES = ["copper", "cu", "sweat"];
+    const COPPER_REDUCER_SIZES = ['3/4" x 1/2"', '1" x 1/2"', '1" x 3/4"', '1-1/4" x 3/4"', '1-1/4" x 1"', '1-1/2" x 1"', '1-1/2" x 1-1/4"', '2" x 1-1/4"', '2" x 1-1/2"'];
+    const COPPER_REDUCER_KINDS = [
+      { key: "reducer-coupling", section: "Reducer Couplings", name: "Reducer Coupling", aliases: ["reducer", "coupling"] },
+      { key: "reducing-t", section: "Reducing Ts", name: "T", aliases: ["reducer", "reducing", "t", "tee"] }
+    ];
     const COPPER_FITTINGS = [
       { key: "pipe", name: "Pipe", aliases: ["pipe"] },
       { key: "coupling", name: "Coupling", aliases: ["coupling"] },
@@ -462,7 +467,28 @@
               };
             })
           };
-        })
+        }).concat([{
+          id: "copper-reducers",
+          title: "Reducers",
+          open: false,
+          sections: COPPER_REDUCER_KINDS.map(function (kind) {
+            return {
+              id: "copper-" + kind.key,
+              title: kind.section,
+              open: false,
+              items: COPPER_REDUCER_SIZES.map(function (combo) {
+                const parts = combo.split(" x ");
+                return {
+                  id: "copper-" + kind.key + "-" + sizeId(parts[0]) + "-x-" + sizeId(parts[1]),
+                  size: combo,
+                  sizes: parts,
+                  label: combo + " Copper " + kind.name,
+                  aliases: COPPER_ALIASES.concat(kind.aliases)
+                };
+              })
+            };
+          })
+        }])
       },
       {
         id: "hangers",
