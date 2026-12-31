@@ -186,10 +186,26 @@
       line-height: 1;
     }
     .count {
+      width: 36px;
       min-width: 28px;
+      height: 38px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--fg);
       text-align: center;
+      font: inherit;
       font-variant-numeric: tabular-nums;
       font-weight: 650;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+    .count::-webkit-outer-spin-button,
+    .count::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
     }
     .hidden { display: none !important; }
     .dock {
@@ -800,10 +816,33 @@
             minus.textContent = "−";
             minus.setAttribute("aria-label", "Decrease " + item.label);
 
-            const count = document.createElement("div");
+            const count = document.createElement("input");
             count.className = "count";
+            count.type = "text";
+            count.inputMode = "numeric";
+            count.pattern = "[0-9]*";
+            count.autocomplete = "off";
+            count.enterKeyHint = "done";
+            count.maxLength = 4;
             count.dataset.countFor = item.id;
-            count.textContent = String(Number(counts[item.id] || 0));
+            count.value = String(Number(counts[item.id] || 0));
+            count.setAttribute("aria-label", item.label + " Count");
+            count.addEventListener("focus", function () {
+              count.select();
+            });
+            count.addEventListener("input", function () {
+              const cleaned = count.value.replace(/\D/g, "").slice(0, 4);
+              if (count.value !== cleaned) count.value = cleaned;
+            });
+            count.addEventListener("keydown", function (event) {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                count.blur();
+              }
+            });
+            count.addEventListener("blur", function () {
+              commitCount(item.id, count);
+            });
 
             const plus = document.createElement("button");
             plus.type = "button";
@@ -841,7 +880,7 @@
       function refreshTotals() {
         allItems().forEach(function (item) {
           const el = catalogEl.querySelector('[data-count-for="' + item.id + '"]');
-          if (el) el.textContent = String(Number(counts[item.id] || 0));
+          if (el && document.activeElement !== el) el.value = String(Number(counts[item.id] || 0));
         });
         function refreshNode(node) {
           const el = catalogEl.querySelector('[data-total-for="' + node.id + '"]');
@@ -851,11 +890,23 @@
         CATALOG.forEach(refreshNode);
       }
 
-      function changeCount(id, delta) {
-        const next = Math.max(0, Number(counts[id] || 0) + delta);
+      function setCount(id, value) {
+        const next = Math.max(0, Math.min(9999, Number(value) || 0));
         counts[id] = next;
         saveState();
         refreshTotals();
+      }
+
+      function commitCount(id, input) {
+        const digits = String(input.value || "").replace(/\D/g, "");
+        const next = digits === "" ? 0 : Math.min(9999, parseInt(digits, 10));
+        input.value = String(next);
+        setCount(id, next);
+      }
+
+      function changeCount(id, delta) {
+        const current = Number(counts[id] || 0);
+        setCount(id, Math.max(0, current + delta));
       }
 
       function restoreDefaults() {
