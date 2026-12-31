@@ -290,6 +290,11 @@
     const STRAP_SIZES_FULL = ['1/2"', '3/4"', '1"', '1-1/4"', '1-1/2"', '2"', '3"', '4"'];
     const RISER_SIZES = ['3/4"', '1"', '1-1/4"', '1-1/2"', '2"', '3"', '4"'];
     const COPPER_SPLIT_SIZES = ['1/2"', '3/4"', '1"', '1-1/4"', '1-1/2"', '2"'];
+    const PEX_PIPE_GROUPS = [
+      { size: '1/2"', lengths: ["20", "100", "300", "500", "1000"] },
+      { size: '3/4"', lengths: ["20", "100", "300", "500", "1000"] },
+      { size: '1"', lengths: ["20", "100", "300", "500"] }
+    ];
 
     const REDUCER_SIZES = ['2" x 1-1/2"', '3" x 2"', '4" x 2"', '4" x 3"'];
     const REDUCER_KINDS = [
@@ -513,6 +518,33 @@
             };
           })
         }])
+      },
+      {
+        id: "pex",
+        title: "Pex",
+        open: false,
+        sections: [
+          {
+            id: "green-pex-pipe",
+            title: "Green Pex Pipe",
+            open: false,
+            sections: PEX_PIPE_GROUPS.map(function (group) {
+              return {
+                id: "green-pex-" + sizeId(group.size),
+                title: group.size,
+                open: false,
+                items: group.lengths.map(function (length) {
+                  return {
+                    id: "green-pex-" + sizeId(group.size) + "-" + length,
+                    size: group.size,
+                    label: group.size + " x " + length + " Ft Green Pex Pipe",
+                    aliases: ["pex", "green", "coil", "pipe"]
+                  };
+                })
+              };
+            })
+          }
+        ]
       },
       {
         id: "hangers",
@@ -926,15 +958,11 @@
       }
 
       function restoreDefaults() {
-        CATALOG.forEach(function (branch) {
-          branch.open = false;
-          (branch.sections || []).forEach(function (section) {
-            section.open = false;
-            (section.sections || []).forEach(function (child) {
-              child.open = false;
-            });
-          });
-        });
+        function collapse(node) {
+          node.open = false;
+          (node.sections || []).forEach(collapse);
+        }
+        CATALOG.forEach(collapse);
       }
 
       addressEl.addEventListener("input", function () {
