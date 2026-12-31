@@ -287,7 +287,13 @@
             id: "pvc-" + sizeId(size),
             title: size,
             open: false,
-            items: PVC_FITTINGS.map(function (fitting) {
+            items: PVC_FITTINGS.concat(
+              [{ key: "glue-p-trap", name: "Glue P-Trap", aliases: ["glue", "trap", "p-trap", "ptrap"] }]
+            ).concat(
+              size === '1-1/2"' || size === '2"'
+                ? [{ key: "union-p-trap", name: "Union P-Trap", aliases: ["union", "trap", "p-trap", "ptrap"] }]
+                : []
+            ).map(function (fitting) {
               return {
                 id: "pvc-" + sizeId(size) + "-" + fitting.key,
                 size: size,
