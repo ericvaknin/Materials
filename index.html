@@ -244,8 +244,8 @@
     const REDUCER_KINDS = [
       { key: "reducer-coupling", section: "Reducer Couplings", name: "Reducer Coupling", aliases: ["reducer", "coupling"] },
       { key: "bushing", section: "Bushings", name: "Bushing", aliases: ["reducer", "bushing"] },
-      { key: "reducing-t", section: "Reducing Ts", name: "Reducing T", aliases: ["reducer", "reducing", "t", "tee"] },
-      { key: "reducing-y", section: "Reducing Ys", name: "Reducing Y", aliases: ["reducer", "reducing", "y", "wye"] }
+      { key: "reducing-t", section: "Reducing Ts", name: "T", aliases: ["reducer", "reducing", "t", "tee"] },
+      { key: "reducing-y", section: "Reducing Ys", name: "Y", aliases: ["reducer", "reducing", "y", "wye"] }
     ];
 
     const NO_HUB_SIZES = ['2"', '3"', '4"'];
@@ -264,8 +264,8 @@
     ];
     const NO_HUB_REDUCER_KINDS = [
       { key: "reducing-band", section: "Reducer Couplings", name: "Reducing No-Hub Coupling", aliases: ["reducer", "reducing", "band", "coupling"] },
-      { key: "reducing-t", section: "Reducing Ts", name: "Reducing T", aliases: ["reducer", "reducing", "t", "tee"] },
-      { key: "reducing-y", section: "Reducing Ys", name: "Reducing Y", aliases: ["reducer", "reducing", "y", "wye"] }
+      { key: "reducing-t", section: "Reducing Ts", name: "T", aliases: ["reducer", "reducing", "t", "tee"] },
+      { key: "reducing-y", section: "Reducing Ys", name: "Y", aliases: ["reducer", "reducing", "y", "wye"] }
     ];
 
     function withNoHubAliases(aliases) {
@@ -387,17 +387,18 @@
               id: "no-hub-" + kind.key,
               title: kind.section,
               open: false,
-              items: NO_HUB_REDUCER_SIZES.map(function (combo) {
+              items: (kind.key === "reducing-t" ? ['2" x 1-1/2"'] : []).concat(NO_HUB_REDUCER_SIZES).map(function (combo) {
                 const parts = combo.split(" x ");
+                const isTapT = kind.key === "reducing-t" && combo === '2" x 1-1/2"';
                 const label = kind.key === "reducing-band"
                   ? combo + " Reducing No-Hub Coupling"
-                  : combo + " No-Hub " + kind.name;
+                  : combo + " No-Hub " + (isTapT ? "Tap T" : kind.name);
                 return {
                   id: "no-hub-" + kind.key + "-" + sizeId(parts[0]) + "-x-" + sizeId(parts[1]),
                   size: combo,
                   sizes: parts,
                   label: label,
-                  aliases: withNoHubAliases(kind.aliases)
+                  aliases: withNoHubAliases(isTapT ? ["reducer", "reducing", "tap", "tapped", "t", "tee"] : kind.aliases)
                 };
               })
             };
